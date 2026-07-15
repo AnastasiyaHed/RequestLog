@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📋 Client Requests</h1>
+    <p>Manage all client requests in one place</p>
+</div>
+<div class="stats-cards">
+    <div class="stat-card">
+        <div class="stat-label">Total</div>
+        <div class="stat-number">{{ stats.total }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">New</div>
+        <div class="stat-number">{{ stats.new }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-number">{{ stats.in_progress }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Completed</div>
+        <div class="stat-number">{{ stats.completed }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Cancelled</div>
+        <div class="stat-number">{{ stats.cancelled }}</div>
+    </div>
+</div>
+<!-- Поиск и фильтры -->
+<div class="search-filters">
+    <form method="GET" action="{{ url_for('index') }}" class="search-form">
+        <input type="text" 
+               name="search" 
+               placeholder="🔍 Search by name, email or subject..." 
+               value="{{ search }}"
+               class="search-input">
+        <button type="submit" class="btn-search">Search</button>
+        {% if search %}
+            <a href="{{ url_for('index') }}" class="btn-clear">Clear</a>
+        {% endif %}
+    </form>
+    
+    <div class="status-filters">
+        <a href="{{ url_for('index', status='all', search=search) }}" 
+           class="filter-btn {% if status == 'all' %}active{% endif %}">
+            All ({{ stats.total }})
+        </a>
+        <a href="{{ url_for('index', status='new', search=search) }}" 
+           class="filter-btn {% if status == 'new' %}active{% endif %}">
+            🟢 New ({{ stats.new }})
+        </a>
+        <a href="{{ url_for('index', status='in_progress', search=search) }}" 
+           class="filter-btn {% if status == 'in_progress' %}active{% endif %}">
+            🟡 In Progress ({{ stats.in_progress }})
+        </a>
+        <a href="{{ url_for('index', status='completed', search=search) }}" 
+           class="filter-btn {% if status == 'completed' %}active{% endif %}">
+            🔵 Completed ({{ stats.completed }})
+        </a>
+        <a href="{{ url_for('index', status='cancelled', search=search) }}" 
+           class="filter-btn {% if status == 'cancelled' %}active{% endif %}">
+            🔴 Cancelled ({{ stats.cancelled }})
+        </a>
+    </div>
+</div>
+
+<!-- Список заявок -->
+{% if requests_list %}
+    <div class="requests-list">
+        {% for request in requests_list %}
+            <div class="request-card">
+                <div class="request-header">
+                    <div class="request-id">
+                        <span class="id-badge">#{{ request.id }}</span>
+                        <span class="status-badge status-{{ request.status }}">
+                            {{ request.get_status_display() }}
+                        </span>
+                    </div>
+                    <div class="request-date">
+                        {{ request.created_at.strftime("%Y-%m-%d %H:%M") }}
+                    </div>
+                </div>
+                
+                <div class="request-subject">
+                    <h3>{{ request.subject }}</h3>
+                </div>
+                
+                <div class="request-info">
+                    <div class="info-item">
+                        <span class="info-label">👤 Client:</span>
+                        <span class="info-value">{{ request.client_name }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">📧 Email:</span>
+                        <span class="info-value">{{ request.email }}</span>
+                    </div>
+                    {% if request.phone %}
+                    <div class="info-item">
+                        <span class="info-label">📞 Phone:</span>
+                        <span class="info-value">{{ request.phone }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="request-message">
+                    {{ request.message[:150] }}{% if request.message|length > 150 %}...{% endif %}
+                </div>
+                
+                <div class="request-actions">
+                    <a href="{{ url_for('request_detail', request_id=request.id) }}" 
+                       class="btn-view">View Details →</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>No requests found</h3>
+        <p>
+            {% if search %}
+                No requests matching "{{ search }}"
+            {% else %}
+                Get started by creating your first request
+            {% endif %}
+        </p>
+        <a href="{{ url_for('create_request') }}" class="btn-create">+ Create New Request</a>
+    </div>
+{% endif %}
+{% endblock %}

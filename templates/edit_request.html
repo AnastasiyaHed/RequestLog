@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Request #{{ client_request.id }}{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1>✏️ Edit Request #{{ client_request.id }}</h1>
+        <p>Update client request information</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('edit_request', request_id=client_request.id) }}" class="request-form">
+        <fieldset>
+            <legend>📋 Client Information</legend>
+
+            <div class="form-group">
+                <label for="client_name">
+                    Client Name <span class="required">*</span>
+                </label>
+                <input type="text"
+                       id="client_name"
+                       name="client_name"
+                       required
+                       value="{{ client_request.client_name }}">
+                <small>Client's full name</small>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="email">
+                        Email <span class="required">*</span>
+                    </label>
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           required
+                           value="{{ client_request.email }}">
+                    <small>Must be a valid email address</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="tel"
+                           id="phone"
+                           name="phone"
+                           value="{{ client_request.phone or '' }}">
+                    <small>Optional contact number</small>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>📝 Request Details</legend>
+
+            <div class="form-group">
+                <label for="subject">
+                    Subject <span class="required">*</span>
+                </label>
+                <input type="text"
+                       id="subject"
+                       name="subject"
+                       required
+                       value="{{ client_request.subject }}">
+                <small>Brief summary of the request</small>
+            </div>
+
+            <div class="form-group">
+                <label for="message">
+                    Message <span class="required">*</span>
+                </label>
+                <textarea id="message"
+                          name="message"
+                          required
+                          rows="6">{{ client_request.message }}</textarea>
+                <small>Detailed description of the request</small>
+            </div>
+        </fieldset>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-submit">💾 Save Changes</button>
+            <a href="{{ url_for('request_detail', request_id=client_request.id) }}" class="btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
