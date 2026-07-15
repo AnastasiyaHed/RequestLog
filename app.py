@@ -1,8 +1,3 @@
-"""
-RequestLog - система управления заявками клиентов
-Версия 1.1 - добавлено редактирование заявок
-"""
-
 import re
 from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, flash
@@ -72,11 +67,6 @@ class ClientRequest(db.Model):
 
 @app.route("/")
 def index():
-    """
-    Главная страница - список заявок
-    Поддерживает фильтрацию по статусу и поиск
-    """
-
     status = request.args.get("status", "all")
     search = request.args.get("search", "").strip()
 
@@ -115,8 +105,6 @@ def index():
 
 @app.route("/requests/create", methods=["GET", "POST"])
 def create_request():
-    """Создание новой заявки"""
-
     if request.method == "POST":
         client_name = request.form.get("client_name", "").strip()
         email = request.form.get("email", "").strip()
@@ -163,7 +151,6 @@ def create_request():
 
 @app.route("/requests/<int:request_id>")
 def request_detail(request_id):
-    """Детальная страница заявки"""
 
     client_request = db.session.get(ClientRequest, request_id)
 
@@ -176,11 +163,6 @@ def request_detail(request_id):
 
 @app.route("/requests/<int:request_id>/edit", methods=["GET", "POST"])
 def edit_request(request_id):
-    """
-    Редактирование заявки
-    GET - показать форму редактирования
-    POST - сохранить изменения
-    """
 
     client_request = db.session.get(ClientRequest, request_id)
 
@@ -231,7 +213,6 @@ def edit_request(request_id):
 
 @app.route("/requests/<int:request_id>/status", methods=["POST"])
 def update_status(request_id):
-    """Обновление статуса заявки"""
 
     client_request = db.session.get(ClientRequest, request_id)
 
@@ -256,7 +237,6 @@ def update_status(request_id):
 
 @app.route("/requests/<int:request_id>/delete", methods=["POST"])
 def delete_request(request_id):
-    """Удаление заявки"""
 
     client_request = db.session.get(ClientRequest, request_id)
 
